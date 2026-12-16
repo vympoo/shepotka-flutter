@@ -10,6 +10,7 @@ class KitchenWM extends WidgetModel<Home, KitchenModel> {
   bool quick = false, ready = false;
   int featured = 0;
   Future<void> queue = Future.value();
+  List<Recipe> related(Recipe recipe) => model.planner.related(recipe);
   List<Recipe> get recipes => model.planner.recipes;
   List<String> get products =>
       recipes.expand((r) => r.ingredients.keys).toSet().toList()..sort();

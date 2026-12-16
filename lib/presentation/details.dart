@@ -10,7 +10,7 @@ class Details extends StatefulWidget {
 
 class _DetailsState extends State<Details> {
   late int people = widget.wm.state.value.plan[widget.dish.id] ?? 2;
-  int step = 0;
+
   @override
   Widget build(BuildContext context) {
     final r = widget.dish, wm = widget.wm;
@@ -54,58 +54,32 @@ class _DetailsState extends State<Details> {
                           Text(r.title, style: heading(34)),
                           gap,
                           Text(
-                            '${r.minutes} мин   ·   ${r.ingredients.length} продуктов',
+                            '${r.minutes} мин   ·   Шагов · ${r.steps.length}',
                             style: label,
                           ),
                           gap,
+                          Text(
+                            r.about,
+                            style: const TextStyle(height: 1.55, fontSize: 17),
+                          ),
+                          gap,
                           Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              color: mint,
+                              color: const Color(0xfff7e6d6),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'ШАГ ${step + 1} ИЗ ${r.steps.length}',
-                                  style: label,
+                                  'НА ЗАМЕТКУ',
+                                  style: label.copyWith(color: orange),
                                 ),
-                                gap,
-                                LinearProgressIndicator(
-                                  value: (step + 1) / r.steps.length,
-                                ),
-                                gap,
+                                const SizedBox(height: 8),
                                 Text(
-                                  r.steps[step],
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    height: 1.4,
-                                  ),
-                                ),
-                                gap,
-                                Wrap(
-                                  spacing: 6,
-                                  children: [
-                                    IconButton(
-                                      onPressed: step == 0
-                                          ? null
-                                          : () => setState(() => step--),
-                                      icon: const Icon(Icons.arrow_back),
-                                    ),
-                                    FilledButton(
-                                      onPressed: () => setState(
-                                        () =>
-                                            step = (step + 1) % r.steps.length,
-                                      ),
-                                      child: Text(
-                                        step == r.steps.length - 1
-                                            ? 'Сначала'
-                                            : 'Далее',
-                                      ),
-                                    ),
-                                  ],
+                                  r.tip,
+                                  style: const TextStyle(height: 1.45),
                                 ),
                               ],
                             ),
@@ -154,7 +128,10 @@ class _DetailsState extends State<Details> {
                             child: FilledButton.icon(
                               onPressed: () {
                                 if (added) {
-                                  Navigator.pop(context);
+                                  Navigator.popUntil(
+                                    context,
+                                    (route) => route.isFirst,
+                                  );
                                   wm.navigate(3);
                                 } else {
                                   wm.servings(r, people);
@@ -173,16 +150,72 @@ class _DetailsState extends State<Details> {
                           gap,
                         ],
                       );
+                      final suggestions = wm.related(r);
+                      final shopping = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Ингредиенты', style: heading(26)),
+                          gap,
+                          ingredients,
+                        ],
+                      );
+                      final similar = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Похожие рецепты', style: heading(24)),
+                          gap,
+                          for (final other in suggestions)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                onTap: () => wm.open(other),
+                                leading: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: SizedBox.square(
+                                    dimension: 56,
+                                    child: photo(other.id),
+                                  ),
+                                ),
+                                title: Text(other.title),
+                                subtitle: Text(
+                                  '${other.meal} · ${other.minutes} мин',
+                                ),
+                                trailing: const Icon(
+                                  Icons.north_east,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
                       return wide
                           ? Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(child: info),
+                                Expanded(
+                                  child: Column(
+                                    children: [info, gap, Cooking(r)],
+                                  ),
+                                ),
                                 const SizedBox(width: 32),
-                                Expanded(child: ingredients),
+                                Expanded(
+                                  child: Column(
+                                    children: [shopping, gap, similar],
+                                  ),
+                                ),
                               ],
                             )
-                          : Column(children: [info, gap, ingredients]);
+                          : Column(
+                              children: [
+                                info,
+                                gap,
+                                shopping,
+                                Cooking(r),
+                                gap,
+                                similar,
+                              ],
+                            );
                     },
                   ),
                 ),

@@ -8,17 +8,26 @@ class Amount {
       '${quantity.toString().replaceFirst(RegExp(r"\.0$"), "").replaceAll(".", ",")} $unit';
 }
 
+class CookingStep {
+  final int minutes;
+  final String heat, instruction;
+  const CookingStep(this.minutes, this.heat, this.instruction);
+}
+
 class Recipe {
-  final int id, minutes;
+  final int id;
+  int get minutes => steps.fold(0, (total, s) => total + s.minutes);
   final String title, meal;
   final Map<String, Amount> ingredients;
-  final List<String> steps;
+  final String about, tip;
+  final List<CookingStep> steps;
   const Recipe(
     this.id,
     this.title,
     this.meal,
-    this.minutes,
     this.ingredients,
+    this.about,
+    this.tip,
     this.steps,
   );
   int missing(Set<String> pantry) =>
@@ -57,6 +66,18 @@ abstract interface class KitchenRepository {
 class MealPlanner {
   final List<Recipe> recipes;
   const MealPlanner(this.recipes);
+  List<Recipe> related(Recipe source) {
+    int score(Recipe r) =>
+        r.ingredients.keys.where(source.ingredients.containsKey).length * 2 +
+        (source.meal == r.meal ? 3 : 0);
+    final options = recipes.where((r) => r.id != source.id).toList();
+    options.sort((a, b) {
+      final d = score(b).compareTo(score(a));
+      return d == 0 ? a.id.compareTo(b.id) : d;
+    });
+    return options.take(3).toList();
+  }
+
   List<Recipe> find(
     Kitchen state, {
     String query = '',

@@ -9,6 +9,25 @@ import 'package:shepotka/main.dart';
 
 void main() {
   const planner = MealPlanner(dishes);
+  test('Целостность каталога и подборок', () {
+    expect(dishes.length, 18);
+    expect(dishes.map((r) => r.id).toSet().length, 18);
+    final units = <String, String>{};
+    for (final r in dishes) {
+      expect(r.steps.length, greaterThanOrEqualTo(4));
+      expect(
+        r.steps.every(
+          (s) => s.minutes > 0 && s.heat.isNotEmpty && s.instruction.isNotEmpty,
+        ),
+        true,
+      );
+      expect(planner.related(r).length, 3);
+      expect(planner.related(r).contains(r), false);
+      for (final e in r.ingredients.entries) {
+        expect(units.putIfAbsent(e.key, () => e.value.unit), e.value.unit);
+      }
+    }
+  });
   test('Общие продукты суммируются, запасы исключаются', () {
     final s = const Kitchen(plan: {0: 2, 4: 1}, pantry: {'Фета'});
     expect(planner.groceries(s)['Помидоры']!.quantity, 420);
@@ -53,7 +72,13 @@ void main() {
 
       await tap(find.text('Открыть рецепт'));
       await tap(find.byIcon(Icons.favorite_border));
+      await tap(find.text('Все шаги'));
+      await tap(find.byIcon(Icons.play_arrow));
+      await t.pump(const Duration(seconds: 2));
+      await tap(find.byIcon(Icons.pause));
+      expect(find.text('04:58'), findsOneWidget);
       await tap(find.text('Далее'));
+      expect(find.text('09:00'), findsOneWidget);
       await tap(find.byIcon(Icons.add));
       await tap(find.text('В список покупок'));
       await tap(find.text('Перейти к покупкам'));

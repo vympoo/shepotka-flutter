@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:elementary/elementary.dart';
@@ -9,6 +10,7 @@ import 'model.dart';
 import 'theme.dart';
 part 'wm.dart';
 part 'details.dart';
+part 'cooking.dart';
 part 'lists.dart';
 
 const sections = ['Рецепты', 'Запасы', 'Любимое', 'Покупки'];
@@ -264,7 +266,7 @@ class Browse extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              '${selected.meal}   /   ${selected.minutes} мин   /   ${selected.ingredients.length} продуктов',
+                              '${selected.meal}   /   ${selected.minutes} мин   /   Продукты · ${selected.ingredients.length}',
                               style: const TextStyle(color: cream),
                             ),
                             gap,
@@ -395,6 +397,31 @@ class RecipeCard extends StatelessWidget {
                 children: [
                   photo(dish.id),
                   Positioned(
+                    bottom: 10,
+                    left: 10,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: cream,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 6,
+                        horizontal: 10,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule, size: 15),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${dish.minutes} мин',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
                     top: 10,
                     right: 10,
                     child: pillIcon(
@@ -413,7 +440,7 @@ class RecipeCard extends StatelessWidget {
           Text(dish.title, style: heading(21)),
           const SizedBox(height: 6),
           Text(
-            '${dish.minutes} мин   ·   ${home.isEmpty
+            'Шагов · ${dish.steps.length}   /   ${home.isEmpty
                 ? dish.meal
                 : missing == 0
                 ? 'Всё есть'
